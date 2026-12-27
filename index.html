@@ -1,0 +1,33 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Class 5B Activity Day Game</title>
+<meta name="claude:search" content="A reading comprehension game for grade 5. Students read a short story about an activity day, answer six questions and collect stars, with music and sounds.">
+<style>
+:root{box-sizing:border-box;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;min-height:100vh;background:#5b4bd6;font-family:system-ui,sans-serif;color:#222;text-align:center}
+main{max-width:560px;margin:auto;padding:14px}.c{background:#fff;border-radius:22px;padding:18px;box-shadow:0 8px 0 #0003}
+h1{color:#fff;font-size:1.5rem}p{font-size:1.15rem;line-height:1.6;text-align:left}.big{font-size:4.5rem;animation:b 1s infinite alternate}@keyframes b{to{transform:translateY(-10px) rotate(6deg)}}
+button{font:600 1.1rem system-ui;border:0;border-radius:14px;padding:14px;margin:6px 0;width:100%;background:#ffd54a;color:#222;cursor:pointer;box-shadow:0 4px 0 #0003}
+.ok{background:#3ccf6e}.no{background:#ff7b7b;animation:s .3s}@keyframes s{33%{transform:translateX(-8px)}66%{transform:translateX(8px)}}
+#m{width:auto;padding:8px 14px}#st{color:#fff;font-size:1.3rem;margin:8px}
+#read{height:32vh;overflow:auto;padding:10px 14px;position:sticky;top:env(safe-area-inset-top,0px);z-index:2}#read p{margin:4px 0;font-size:1.05rem}
+mark{background:none}mark.on{background:#ffe766}#track{position:relative;height:40px;margin:12px 0 0;border-bottom:4px dashed #fff8;font-size:1.8rem;text-align:right}#rk{position:absolute;left:0;transition:left .8s;transform:rotate(45deg)}
+.big{font-size:2.5rem}h2{font-size:1.2rem}
+</style></head><body><main><button id="m">🎵 Music: on</button><h1>🚀 Reading Rocket</h1><div id="read" class="c"></div><div id="track"><span id="rk">🚀</span><b>🌕</b></div><div id="st"></div><div class="c" id="box"></div></main>
+<script>
+let ac,on=true,timer,n=0,i=0,stars=0,first=true;
+function note(f,d,v,type,w){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+(w||0);o.type=type||"triangle";o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}
+function music(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){return}clearInterval(timer);const M=[523,659,784,659,587,698,880,698,523,659,784,1047,988,784,587,0];if(on)timer=setInterval(()=>{const f=M[n++%16];if(f)note(f,.25,.04)},280)}
+const $=id=>document.getElementById(id);
+$("m").onclick=()=>{on=!on;$("m").textContent="🎵 Music: "+(on?"on":"off");music()};
+const P='<p><mark id="e0">Last Wednesday was Activity Day for Class 5B.</mark> <mark id="e1">In the morning, Mrs Zeinab taught cooking.</mark> <mark id="e2">The first group made pizzas and the second group baked cakes.</mark></p><p><mark id="e3">Then Mrs Nawal, who works at the sports centre, taught them to juggle.</mark> <mark id="e4">In the afternoon, Mrs Randa helped one group make animal sculptures.</mark> <mark id="e5">Mrs Samia, a scientist, did experiments with the other group.</mark></p>';
+$('read').innerHTML=P;
+const Q=[["📅","When was Activity Day?",["Monday","Wednesday","Friday"],1],["👩‍🍳","Who taught the students cooking?",["Mrs Nawal","Mrs Randa","Mrs Zeinab"],2],["🍕","What did the first group make?",["Pizzas","Sandwiches","Cakes"],0],["🤹","Where does Mrs Nawal work?",["At a school","At a sports centre","At a hospital"],1],["🎨","What did Mrs Randa help the students make?",["Cakes","Animal sculptures","Science experiments"],1],["🔬","What did the students do with Mrs Samia?",["They played football.","They baked cakes.","They did science experiments."],2]];
+function screen(icon,html){$("box").innerHTML='<div class="big">'+icon+'</div>'+html}
+function btn(t,f){const b=document.createElement("button");b.textContent=t;b.onclick=()=>f(b);$("box").appendChild(b)}
+function status(){$("st").textContent="⭐".repeat(stars)+" "+stars+"/6";$("rk").style.left=(i*14)+"%"}
+function home(){i=stars=0;status();$("read").innerHTML=P;screen("👨‍🚀","<h2>Read the text, then fly to the moon!</h2>");btn("▶ Start",()=>{music();ask()})}
+function ask(){const [icon,q,o,a]=Q[i];first=true;let done=false;status();screen(icon,"<h2>"+q+"</h2>");o.forEach((t,j)=>btn(t,b=>{if(done)return;if(j==a){done=true;b.className="ok";if(first)stars++;status();$("rk").style.left=((i+1)*14)+"%";const e=$("e"+i);e.className="on";$("read").scrollTo({top:e.offsetTop-20,behavior:"smooth"});[660,880,1320].forEach((f,x)=>note(f,.3,.2,"sine",x*.12));setTimeout(()=>++i<6?ask():end(),2200)}else{first=false;b.className="no";note(160,.35,.15,"square")}}))}
+function end(){status();screen(stars==6?"🏆":"🎉","<h2>"+(stars==6?"Excellent!":"Well done!")+" "+stars+"/6 stars</h2>");[523,659,784,1047].forEach((f,x)=>note(f,.5,.2,"triangle",x*.18));btn("🔄 Play again",home)}
+home();
+</script></body></html>
